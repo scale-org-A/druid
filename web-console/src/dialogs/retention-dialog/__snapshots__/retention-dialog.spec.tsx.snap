@@ -1,0 +1,835 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`RetentionDialog matches snapshot 1`] = `
+<div
+  class="bp6-portal"
+>
+  <div
+    aria-live="polite"
+    class="bp6-overlay bp6-overlay-open bp6-overlay-scroll-container"
+  >
+    <div
+      class="bp6-overlay-start-focus-trap bp6-overlay-appear bp6-overlay-appear-active"
+      tabindex="0"
+    />
+    <div
+      class="bp6-overlay-backdrop bp6-overlay-appear bp6-overlay-appear-active"
+    />
+    <div
+      class="bp6-dialog-container bp6-overlay-content bp6-overlay-appear bp6-overlay-appear-active"
+      tabindex="0"
+    >
+      <div
+        aria-labelledby="title-bp-dialog-0"
+        aria-modal="true"
+        class="bp6-dialog snitch-dialog retention-dialog"
+        role="dialog"
+      >
+        <div
+          class="bp6-dialog-header"
+        >
+          <h2
+            class="bp6-heading"
+            id="title-bp-dialog-0"
+          >
+            Edit retention rules: test-datasource
+          </h2>
+          <button
+            aria-label="Close"
+            class="bp6-button bp6-minimal bp6-dialog-close-button"
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              class="bp6-icon bp6-icon-small-cross"
+            >
+              <svg
+                data-icon="small-cross"
+              />
+            </span>
+          </button>
+        </div>
+        <div
+          class="bp6-dialog-body"
+        >
+          <p>
+            Druid uses rules to determine what data should be retained in the cluster. The rules are evaluated in order from top to bottom. For more information please refer to the
+             
+            <a
+              href="https://druid.apache.org/docs/latest/operations/rule-configuration"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              documentation
+            </a>
+            .
+          </p>
+          <div
+            class="bp6-form-group form-json-selector"
+          >
+            <div
+              class="bp6-form-content"
+            >
+              <div
+                class="bp6-button-group bp6-fill"
+              >
+                <button
+                  class="bp6-button bp6-active"
+                  type="button"
+                >
+                  <span
+                    class="bp6-button-text"
+                  >
+                    Form
+                  </span>
+                </button>
+                <button
+                  class="bp6-button"
+                  type="button"
+                >
+                  <span
+                    class="bp6-button-text"
+                  >
+                    JSON
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="rule-form"
+          >
+            <div
+              class="rule-form-content"
+            >
+              <div
+                class="bp6-form-group"
+              >
+                <div
+                  class="bp6-form-content"
+                >
+                  <div
+                    class="rule-editor"
+                  >
+                    <div
+                      class="title"
+                    >
+                      <button
+                        class="bp6-button bp6-minimal left"
+                        type="button"
+                      >
+                        <span
+                          class="bp6-button-text"
+                        >
+                          loadByPeriod(P1000Y+future, 2x)
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          class="bp6-icon bp6-icon-caret-down"
+                        >
+                          <svg
+                            data-icon="caret-down"
+                          />
+                        </span>
+                      </button>
+                      <div
+                        class="spacer"
+                      />
+                      <button
+                        class="bp6-button bp6-minimal"
+                        type="button"
+                      >
+                        <span
+                          aria-hidden="true"
+                          class="bp6-icon bp6-icon-trash"
+                        >
+                          <svg
+                            data-icon="trash"
+                          />
+                        </span>
+                      </button>
+                    </div>
+                    <div
+                      class="bp6-collapse"
+                      style="height: auto; overflow-y: visible; transition: none;"
+                    >
+                      <div
+                        aria-hidden="false"
+                        class="bp6-collapse-body"
+                        style="transform: translateY(0); transition: none;"
+                      >
+                        <div
+                          class="rule-detail bp6-card bp6-elevation-2"
+                        >
+                          <div
+                            class="bp6-form-group"
+                          >
+                            <div
+                              class="bp6-form-content"
+                            >
+                              <div
+                                class="bp6-control-group"
+                                role="group"
+                              >
+                                <div
+                                  class="bp6-html-select"
+                                >
+                                  <select>
+                                    <option
+                                      value="loadForever"
+                                    >
+                                      loadForever
+                                    </option>
+                                    <option
+                                      value="loadByInterval"
+                                    >
+                                      loadByInterval
+                                    </option>
+                                    <option
+                                      value="loadByPeriod"
+                                    >
+                                      loadByPeriod
+                                    </option>
+                                    <option
+                                      value="dropForever"
+                                    >
+                                      dropForever
+                                    </option>
+                                    <option
+                                      value="dropByInterval"
+                                    >
+                                      dropByInterval
+                                    </option>
+                                    <option
+                                      value="dropByPeriod"
+                                    >
+                                      dropByPeriod
+                                    </option>
+                                    <option
+                                      value="dropBeforeByPeriod"
+                                    >
+                                      dropBeforeByPeriod
+                                    </option>
+                                    <option
+                                      value="broadcastForever"
+                                    >
+                                      broadcastForever
+                                    </option>
+                                    <option
+                                      value="broadcastByInterval"
+                                    >
+                                      broadcastByInterval
+                                    </option>
+                                    <option
+                                      value="broadcastByPeriod"
+                                    >
+                                      broadcastByPeriod
+                                    </option>
+                                  </select>
+                                  <span
+                                    class="bp6-icon bp6-icon-double-caret-vertical"
+                                  >
+                                    <svg
+                                      data-icon="double-caret-vertical"
+                                    />
+                                  </span>
+                                </div>
+                                <div
+                                  class="formatted-input suggestible-input"
+                                >
+                                  <div
+                                    class="bp6-input-group"
+                                  >
+                                    <input
+                                      aria-disabled="false"
+                                      class="bp6-input"
+                                      placeholder="P1D"
+                                      style="padding-right: 0px;"
+                                      type="text"
+                                      value="P1000Y"
+                                    />
+                                    <span
+                                      class="bp6-input-action"
+                                    >
+                                      <span
+                                        class="bp6-popover-target"
+                                      >
+                                        <button
+                                          aria-expanded="false"
+                                          aria-haspopup="menu"
+                                          class="bp6-button bp6-minimal"
+                                          type="button"
+                                        >
+                                          <span
+                                            aria-hidden="true"
+                                            class="bp6-icon bp6-icon-caret-down"
+                                          >
+                                            <svg
+                                              data-icon="caret-down"
+                                            />
+                                          </span>
+                                        </button>
+                                      </span>
+                                    </span>
+                                  </div>
+                                </div>
+                                <label
+                                  class="bp6-control bp6-switch include-future"
+                                >
+                                  <input
+                                    checked=""
+                                    class="bp6-control-input"
+                                    type="checkbox"
+                                  />
+                                  <span
+                                    class="bp6-control-indicator"
+                                  />
+                                  Include future
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="bp6-form-group"
+                          >
+                            <div
+                              class="bp6-form-content"
+                            >
+                              <div
+                                class="bp6-control-group tiered-replicant"
+                                role="group"
+                              >
+                                <button
+                                  class="bp6-button bp6-minimal"
+                                  style="pointer-events: none;"
+                                  type="button"
+                                >
+                                  <span
+                                    class="bp6-button-text"
+                                  >
+                                    Tier:
+                                  </span>
+                                </button>
+                                <div
+                                  class="formatted-input suggestible-input"
+                                >
+                                  <div
+                                    class="bp6-input-group bp6-fill"
+                                  >
+                                    <input
+                                      aria-disabled="false"
+                                      class="bp6-input"
+                                      style="padding-right: 0px;"
+                                      type="text"
+                                      value="_default_tier"
+                                    />
+                                    <span
+                                      class="bp6-input-action"
+                                    >
+                                      <span
+                                        class="bp6-popover-target"
+                                      >
+                                        <button
+                                          aria-expanded="false"
+                                          aria-haspopup="menu"
+                                          class="bp6-button bp6-minimal"
+                                          type="button"
+                                        >
+                                          <span
+                                            aria-hidden="true"
+                                            class="bp6-icon bp6-icon-caret-down"
+                                          >
+                                            <svg
+                                              data-icon="caret-down"
+                                            />
+                                          </span>
+                                        </button>
+                                      </span>
+                                    </span>
+                                  </div>
+                                </div>
+                                <button
+                                  class="bp6-button bp6-minimal"
+                                  style="pointer-events: none;"
+                                  type="button"
+                                >
+                                  <span
+                                    class="bp6-button-text"
+                                  >
+                                    Replicants:
+                                  </span>
+                                </button>
+                                <div
+                                  class="bp6-control-group bp6-numeric-input"
+                                  role="group"
+                                >
+                                  <div
+                                    class="bp6-input-group"
+                                  >
+                                    <input
+                                      aria-disabled="false"
+                                      aria-valuemax="256"
+                                      aria-valuemin="0"
+                                      aria-valuenow="2"
+                                      autocomplete="off"
+                                      class="bp6-input"
+                                      id="numericInput-0"
+                                      max="256"
+                                      min="0"
+                                      role="spinbutton"
+                                      type="text"
+                                      value="2"
+                                    />
+                                  </div>
+                                  <div
+                                    class="bp6-button-group bp6-vertical bp6-fixed"
+                                  >
+                                    <button
+                                      aria-controls="numericInput-0"
+                                      aria-label="increment"
+                                      class="bp6-button"
+                                      type="button"
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        class="bp6-icon bp6-icon-chevron-up"
+                                      >
+                                        <svg
+                                          data-icon="chevron-up"
+                                        />
+                                      </span>
+                                    </button>
+                                    <button
+                                      aria-controls="numericInput-0"
+                                      aria-label="decrement"
+                                      class="bp6-button"
+                                      type="button"
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        class="bp6-icon bp6-icon-chevron-down"
+                                      >
+                                        <svg
+                                          data-icon="chevron-down"
+                                        />
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
+                                <button
+                                  class="bp6-button"
+                                  type="button"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    class="bp6-icon bp6-icon-trash"
+                                  >
+                                    <svg
+                                      data-icon="trash"
+                                    />
+                                  </span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="bp6-form-group"
+                          >
+                            <div
+                              class="bp6-form-content"
+                            >
+                              <button
+                                class="bp6-button bp6-minimal"
+                                type="button"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  class="bp6-icon bp6-icon-plus"
+                                >
+                                  <svg
+                                    data-icon="plus"
+                                  />
+                                </span>
+                                <span
+                                  class="bp6-button-text"
+                                >
+                                  Add historical tier replication
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      class="bp6-button bp6-disabled"
+                      disabled=""
+                      tabindex="-1"
+                      type="button"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="bp6-icon bp6-icon-plus"
+                      >
+                        <svg
+                          data-icon="plus"
+                        />
+                      </span>
+                      <span
+                        class="bp6-button-text"
+                      >
+                        New rule
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="bp6-divider"
+              />
+              <div
+                class="bp6-form-group"
+              >
+                <label
+                  class="bp6-label"
+                >
+                  Cluster defaults (
+                  <a>
+                    edit
+                  </a>
+                  )
+                   
+                  <span
+                    class="bp6-text-muted"
+                  />
+                </label>
+                <div
+                  class="bp6-form-content"
+                >
+                  <p>
+                    The cluster default rules are evaluated if none of the above rules match.
+                  </p>
+                  <div
+                    class="rule-editor"
+                  >
+                    <div
+                      class="title"
+                    >
+                      <button
+                        class="bp6-button bp6-minimal left"
+                        type="button"
+                      >
+                        <span
+                          class="bp6-button-text"
+                        >
+                          loadForever(2x)
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          class="bp6-icon bp6-icon-caret-down"
+                        >
+                          <svg
+                            data-icon="caret-down"
+                          />
+                        </span>
+                      </button>
+                      <div
+                        class="spacer"
+                      />
+                    </div>
+                    <div
+                      class="bp6-collapse"
+                      style="height: auto; overflow-y: visible; transition: none;"
+                    >
+                      <div
+                        aria-hidden="false"
+                        class="bp6-collapse-body"
+                        style="transform: translateY(0); transition: none;"
+                      >
+                        <div
+                          class="rule-detail bp6-card bp6-elevation-2"
+                        >
+                          <div
+                            class="bp6-form-group"
+                          >
+                            <div
+                              class="bp6-form-content"
+                            >
+                              <div
+                                class="bp6-control-group"
+                                role="group"
+                              >
+                                <div
+                                  class="bp6-html-select bp6-disabled"
+                                >
+                                  <select
+                                    disabled=""
+                                  >
+                                    <option
+                                      value="loadForever"
+                                    >
+                                      loadForever
+                                    </option>
+                                    <option
+                                      value="loadByInterval"
+                                    >
+                                      loadByInterval
+                                    </option>
+                                    <option
+                                      value="loadByPeriod"
+                                    >
+                                      loadByPeriod
+                                    </option>
+                                    <option
+                                      value="dropForever"
+                                    >
+                                      dropForever
+                                    </option>
+                                    <option
+                                      value="dropByInterval"
+                                    >
+                                      dropByInterval
+                                    </option>
+                                    <option
+                                      value="dropByPeriod"
+                                    >
+                                      dropByPeriod
+                                    </option>
+                                    <option
+                                      value="dropBeforeByPeriod"
+                                    >
+                                      dropBeforeByPeriod
+                                    </option>
+                                    <option
+                                      value="broadcastForever"
+                                    >
+                                      broadcastForever
+                                    </option>
+                                    <option
+                                      value="broadcastByInterval"
+                                    >
+                                      broadcastByInterval
+                                    </option>
+                                    <option
+                                      value="broadcastByPeriod"
+                                    >
+                                      broadcastByPeriod
+                                    </option>
+                                  </select>
+                                  <span
+                                    class="bp6-icon bp6-icon-double-caret-vertical"
+                                  >
+                                    <svg
+                                      data-icon="double-caret-vertical"
+                                    />
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="bp6-form-group"
+                          >
+                            <div
+                              class="bp6-form-content"
+                            >
+                              <div
+                                class="bp6-control-group tiered-replicant"
+                                role="group"
+                              >
+                                <button
+                                  class="bp6-button bp6-disabled bp6-minimal"
+                                  disabled=""
+                                  style="pointer-events: none;"
+                                  tabindex="-1"
+                                  type="button"
+                                >
+                                  <span
+                                    class="bp6-button-text"
+                                  >
+                                    Tier:
+                                  </span>
+                                </button>
+                                <div
+                                  class="formatted-input suggestible-input"
+                                >
+                                  <div
+                                    class="bp6-input-group bp6-disabled bp6-fill"
+                                  >
+                                    <input
+                                      aria-disabled="true"
+                                      class="bp6-input"
+                                      disabled=""
+                                      style="padding-right: 0px;"
+                                      type="text"
+                                      value="_default_tier"
+                                    />
+                                    <span
+                                      class="bp6-input-action"
+                                    >
+                                      <span
+                                        class="bp6-popover-target"
+                                      >
+                                        <button
+                                          aria-expanded="false"
+                                          aria-haspopup="menu"
+                                          class="bp6-button bp6-minimal"
+                                          type="button"
+                                        >
+                                          <span
+                                            aria-hidden="true"
+                                            class="bp6-icon bp6-icon-caret-down"
+                                          >
+                                            <svg
+                                              data-icon="caret-down"
+                                            />
+                                          </span>
+                                        </button>
+                                      </span>
+                                    </span>
+                                  </div>
+                                </div>
+                                <button
+                                  class="bp6-button bp6-disabled bp6-minimal"
+                                  disabled=""
+                                  style="pointer-events: none;"
+                                  tabindex="-1"
+                                  type="button"
+                                >
+                                  <span
+                                    class="bp6-button-text"
+                                  >
+                                    Replicants:
+                                  </span>
+                                </button>
+                                <div
+                                  class="bp6-control-group bp6-numeric-input"
+                                  role="group"
+                                >
+                                  <div
+                                    class="bp6-input-group bp6-disabled"
+                                  >
+                                    <input
+                                      aria-disabled="true"
+                                      aria-valuemax="256"
+                                      aria-valuemin="0"
+                                      aria-valuenow="2"
+                                      autocomplete="off"
+                                      class="bp6-input"
+                                      disabled=""
+                                      id="numericInput-1"
+                                      max="256"
+                                      min="0"
+                                      role="spinbutton"
+                                      type="text"
+                                      value="2"
+                                    />
+                                  </div>
+                                  <div
+                                    class="bp6-button-group bp6-vertical bp6-fixed"
+                                  >
+                                    <button
+                                      aria-controls="numericInput-1"
+                                      aria-label="increment"
+                                      class="bp6-button bp6-disabled"
+                                      disabled=""
+                                      tabindex="-1"
+                                      type="button"
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        class="bp6-icon bp6-icon-chevron-up"
+                                      >
+                                        <svg
+                                          data-icon="chevron-up"
+                                        />
+                                      </span>
+                                    </button>
+                                    <button
+                                      aria-controls="numericInput-1"
+                                      aria-label="decrement"
+                                      class="bp6-button bp6-disabled"
+                                      disabled=""
+                                      tabindex="-1"
+                                      type="button"
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        class="bp6-icon bp6-icon-chevron-down"
+                                      >
+                                        <svg
+                                          data-icon="chevron-down"
+                                        />
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bp6-dialog-footer"
+        >
+          <div
+            class="bp6-dialog-footer-actions"
+          >
+            <button
+              class="bp6-button bp6-minimal left-align-button"
+              type="button"
+            >
+              <span
+                class="bp6-button-text"
+              >
+                History
+              </span>
+            </button>
+            <button
+              class="bp6-button"
+              type="button"
+            >
+              <span
+                class="bp6-button-text"
+              >
+                Reset
+              </span>
+            </button>
+            <button
+              class="bp6-button bp6-intent-primary"
+              type="button"
+            >
+              <span
+                class="bp6-button-text"
+              >
+                Next
+              </span>
+              <span
+                aria-hidden="true"
+                class="bp6-icon bp6-icon-arrow-right"
+              >
+                <svg
+                  data-icon="arrow-right"
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="bp6-overlay-end-focus-trap bp6-overlay-appear bp6-overlay-appear-active"
+      tabindex="0"
+    />
+  </div>
+</div>
+`;

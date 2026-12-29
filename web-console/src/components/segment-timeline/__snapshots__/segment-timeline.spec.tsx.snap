@@ -1,0 +1,248 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`SegmentTimeline matches snapshot 1`] = `
+<div
+  class="segment-timeline"
+>
+  <div
+    class="control-bar"
+  >
+    <div
+      class="bp6-button-group"
+    >
+      <div
+        aria-controls="listbox-0"
+        aria-disabled="false"
+        aria-expanded="false"
+        aria-haspopup="listbox"
+        class="bp6-popover-target"
+      >
+        <button
+          class="bp6-button bp6-small"
+          type="button"
+        >
+          <span
+            class="bp6-button-text"
+          >
+            Datasource: all
+          </span>
+          <span
+            aria-hidden="true"
+            class="bp6-icon bp6-icon-caret-down"
+          >
+            <svg
+              data-icon="caret-down"
+            />
+          </span>
+        </button>
+      </div>
+    </div>
+    <span
+      class="bp6-popover-target"
+    >
+      <button
+        aria-expanded="false"
+        aria-haspopup="menu"
+        class="bp6-button bp6-small"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          Show: Size
+        </span>
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-caret-down"
+        >
+          <svg
+            data-icon="caret-down"
+          />
+        </span>
+      </button>
+    </span>
+    <div
+      class="expander"
+    />
+    <div
+      class="bp6-button-group"
+    >
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Previous time period
+2024-10-15 → 2024-11-01"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-caret-left"
+        >
+          <svg
+            data-icon="caret-left"
+          />
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Zoom out
+2024-10-15 → 2024-11-20"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-zoom-out"
+        >
+          <svg
+            data-icon="zoom-out"
+          />
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Next time period
+2024-11-18 → 2024-12-05"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-caret-right"
+        >
+          <svg
+            data-icon="caret-right"
+          />
+        </span>
+      </button>
+    </div>
+    <div
+      class="bp6-button-group"
+    >
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Show last day
+2024-11-19 → 2024-11-20"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          1D
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Show last week
+2024-11-13 → 2024-11-20"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          1W
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Show last month
+2024-10-20 → 2024-11-20"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          1M
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Show last 3 months
+2024-08-20 → 2024-11-20"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          3M
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Show last year
+2023-11-20 → 2024-11-20"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          1Y
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Show last 5 years
+2019-11-20 → 2024-11-20"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          5Y
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Show last 10 years
+2014-11-20 → 2024-11-20"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          10Y
+        </span>
+      </button>
+      <span
+        class="bp6-popover-target"
+      >
+        <button
+          aria-expanded="false"
+          aria-haspopup="menu"
+          class="bp6-button bp6-small"
+          data-tooltip="Select a custom date range"
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            class="bp6-icon bp6-icon-calendar"
+          >
+            <svg
+              data-icon="calendar"
+            />
+          </span>
+          <span
+            class="bp6-button-text"
+          >
+            2024-11-01 → 2024-11-18
+          </span>
+        </button>
+      </span>
+      <button
+        class="bp6-button bp6-small"
+        data-tooltip="Auto determine date range to fit datasource"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-pin"
+        >
+          <svg
+            data-icon="pin"
+          />
+        </span>
+      </button>
+    </div>
+  </div>
+  <div
+    class="chart-container"
+  />
+</div>
+`;

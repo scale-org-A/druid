@@ -1,0 +1,31 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`TimedButton matches snapshot 1`] = `
+<div
+  class="bp6-button-group timed-button"
+>
+  <button
+    class="bp6-button"
+    type="button"
+  />
+  <span
+    class="bp6-popover-target"
+  >
+    <button
+      aria-expanded="false"
+      aria-haspopup="menu"
+      class="bp6-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-caret-down"
+      >
+        <svg
+          data-icon="caret-down"
+        />
+      </span>
+    </button>
+  </span>
+</div>
+`;

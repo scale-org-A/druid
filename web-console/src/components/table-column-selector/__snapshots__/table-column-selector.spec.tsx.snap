@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`TableColumnSelector matches snapshot 1`] = `
+<span
+  class="table-column-selector bp6-popover-target"
+>
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    class="bp6-button"
+    type="button"
+  >
+    <span
+      class="bp6-button-text"
+    >
+      Columns 
+      <span
+        class="counter"
+      >
+        (2/3)
+      </span>
+    </span>
+    <span
+      aria-hidden="true"
+      class="bp6-icon bp6-icon-caret-down"
+    >
+      <svg
+        data-icon="caret-down"
+      />
+    </span>
+  </button>
+</span>
+`;

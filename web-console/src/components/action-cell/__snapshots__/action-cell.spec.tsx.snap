@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ActionCell matches snapshot 1`] = `
+<div
+  class="action-cell"
+>
+  <span
+    aria-hidden="true"
+    class="bp6-icon bp6-icon-search-template action-icon"
+  >
+    <svg
+      data-icon="search-template"
+    />
+  </span>
+</div>
+`;

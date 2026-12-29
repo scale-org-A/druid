@@ -1,0 +1,40 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`IntervalInput matches snapshot 1`] = `
+<div
+  class="bp6-input-group bp6-intent-primary"
+>
+  <input
+    class="bp6-input"
+    placeholder="2010-01-01/2020-01-01"
+    style="padding-right: 0px;"
+    type="text"
+    value="2010-01-01/2020-01-01"
+  />
+  <span
+    class="bp6-input-action"
+  >
+    <div>
+      <span
+        class="bp6-popover-target"
+      >
+        <button
+          aria-expanded="false"
+          aria-haspopup="menu"
+          class="bp6-button"
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            class="bp6-icon bp6-icon-calendar"
+          >
+            <svg
+              data-icon="calendar"
+            />
+          </span>
+        </button>
+      </span>
+    </div>
+  </span>
+</div>
+`;

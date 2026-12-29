@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`MaxTasksButton matches snapshot 1`] = `
+<span
+  class="max-tasks-button bp6-popover-target"
+>
+  <button
+    aria-expanded="false"
+    aria-haspopup="menu"
+    class="bp6-button"
+    type="button"
+  >
+    <span
+      class="bp6-button-text"
+    >
+      Max tasks: 6 (full cluster capacity)
+    </span>
+    <span
+      aria-hidden="true"
+      class="bp6-icon bp6-icon-caret-down"
+    >
+      <svg
+        data-icon="caret-down"
+      />
+    </span>
+  </button>
+</span>
+`;

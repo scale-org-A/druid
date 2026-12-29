@@ -1,0 +1,268 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`DatasourcesView matches snapshot 1`] = `
+<div
+  class="datasources-view app-view"
+>
+  <div
+    class="view-control-bar"
+  >
+    <div
+      class="control-label"
+    >
+      Datasources
+    </div>
+    <div
+      class="bp6-button-group timed-button refresh-button"
+    >
+      <button
+        class="bp6-button"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-refresh"
+        >
+          <svg
+            data-icon="refresh"
+          />
+        </span>
+        <span
+          class="bp6-button-text"
+        >
+          Refresh
+        </span>
+      </button>
+      <span
+        class="bp6-popover-target"
+      >
+        <button
+          aria-expanded="false"
+          aria-haspopup="menu"
+          class="bp6-button"
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            class="bp6-icon bp6-icon-caret-down"
+          >
+            <svg
+              data-icon="caret-down"
+            />
+          </span>
+        </button>
+      </span>
+    </div>
+    <span
+      class="more-button bp6-popover-target"
+    >
+      <button
+        aria-expanded="false"
+        aria-haspopup="menu"
+        class="bp6-button"
+        title="More actions"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-more"
+        >
+          <svg
+            data-icon="more"
+          />
+        </span>
+      </button>
+    </span>
+    <label
+      class="bp6-control bp6-switch"
+    >
+      <input
+        class="bp6-control-input"
+        type="checkbox"
+      />
+      <span
+        class="bp6-control-indicator"
+      />
+      Show unused
+    </label>
+    <label
+      class="bp6-control bp6-switch"
+    >
+      <input
+        class="bp6-control-input"
+        type="checkbox"
+      />
+      <span
+        class="bp6-control-indicator"
+      />
+      Show segment timeline
+    </label>
+    <span
+      class="table-column-selector bp6-popover-target"
+    >
+      <button
+        aria-expanded="false"
+        aria-haspopup="menu"
+        class="bp6-button"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          Columns 
+          <span
+            class="counter"
+          >
+            (13/15)
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-caret-down"
+        >
+          <svg
+            data-icon="caret-down"
+          />
+        </span>
+      </button>
+    </span>
+  </div>
+  <div
+    class="splitter-layout timeline-datasources-splitter splitter-layout-vertical"
+  >
+    <div
+      class="layout-pane layout-pane-primary"
+    >
+      <stub-console-table
+        default-page-size="50"
+        filterable="true"
+        loading="true"
+        no-data-text=""
+        rows="0"
+        show-pagination="false"
+      >
+        <stub-column
+          id="datasource"
+          width="150"
+        >
+          Datasource
+          <br />
+          name
+        </stub-column>
+        <stub-column
+          id="num_segments"
+          width="220"
+        >
+          Availability
+        </stub-column>
+        <stub-column
+          id="num_segments_to_load"
+          width="180"
+        >
+          Historical
+          <br />
+          load/drop queues
+        </stub-column>
+        <stub-column
+          id="total_data_size"
+          width="100"
+        >
+          Total
+          <br />
+          data size
+        </stub-column>
+        <stub-column
+          id="running_tasks"
+          width="200"
+        >
+          Running tasks
+        </stub-column>
+        <stub-column
+          id="avg_segment_rows"
+          width="230"
+        >
+          Segment rows
+          <br />
+          minimum / average / maximum
+        </stub-column>
+        <stub-column
+          hidden=""
+          id="avg_segment_size"
+          width="270"
+        >
+          Segment size
+          <br />
+          minimum / average / maximum
+        </stub-column>
+        <stub-column
+          hidden=""
+          id="segment_granularity"
+          width="100"
+        >
+          Segment
+          <br />
+          granularity
+        </stub-column>
+        <stub-column
+          id="total_rows"
+          width="110"
+        >
+          Total
+          <br />
+          rows
+        </stub-column>
+        <stub-column
+          id="avg_row_size"
+          width="100"
+        >
+          Avg. row size
+          <br />
+          (bytes)
+        </stub-column>
+        <stub-column
+          id="replicated_size"
+          width="100"
+        >
+          Replicated
+          <br />
+          size
+        </stub-column>
+        <stub-column
+          id="compactionStatus"
+          width="180"
+        >
+          Compaction
+        </stub-column>
+        <stub-column
+          id="percentCompacted"
+          width="200"
+        >
+          % Compacted
+          <br />
+          bytes / segments / intervals
+        </stub-column>
+        <stub-column
+          id="leftToBeCompacted"
+          width="100"
+        >
+          Left to be
+          <br />
+          compacted
+        </stub-column>
+        <stub-column
+          id="retention"
+          width="200"
+        >
+          Retention
+        </stub-column>
+        <stub-column
+          id="actions"
+          width="70"
+        >
+          Actions
+        </stub-column>
+      </stub-console-table>
+    </div>
+  </div>
+</div>
+`;

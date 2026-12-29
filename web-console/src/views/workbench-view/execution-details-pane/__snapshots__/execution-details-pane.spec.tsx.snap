@@ -1,0 +1,899 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ExecutionDetailsPane matches snapshot no init tab 1`] = `
+<div
+  class="fancy-tab-pane execution-details-pane"
+>
+  <div
+    class="side-bar"
+  >
+    <button
+      class="bp6-button bp6-intent-primary tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-many-to-one"
+      >
+        <svg
+          data-icon="many-to-one"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        General
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-application"
+      >
+        <svg
+          data-icon="application"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        SQL query
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-cog"
+      >
+        <svg
+          data-icon="cog"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        Native query
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-error"
+      >
+        <svg
+          data-icon="error"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        Error
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-warning-sign"
+      >
+        <svg
+          data-icon="warning-sign"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        Warnings
+      </span>
+    </button>
+  </div>
+  <div
+    class="main-section"
+  >
+    <div
+      class="execution-details-pane-general"
+    >
+      <p>
+        General info for execution ID: 
+        <span
+          class="bp6-tag bp6-minimal"
+        >
+          <span
+            class="bp6-text-overflow-ellipsis bp6-fill"
+          >
+            query-26d490c6-c06d-4cd2-938f-bc5f7f982754
+          </span>
+        </span>
+         
+        ingesting into 
+        <span
+          class="bp6-tag bp6-minimal"
+        >
+          <span
+            class="bp6-text-overflow-ellipsis bp6-fill"
+          >
+            "kttm-blank-lines"
+          </span>
+        </span>
+      </p>
+      <p>
+        Query took 
+        <span
+          class="bp6-tag bp6-minimal"
+        >
+          <span
+            class="bp6-text-overflow-ellipsis bp6-fill"
+          >
+            0:00:04
+          </span>
+        </span>
+         (starting at
+         
+        <span
+          class="bp6-tag bp6-minimal"
+        >
+          <span
+            class="bp6-text-overflow-ellipsis bp6-fill"
+          >
+            2024-01-23 19:56:44
+          </span>
+        </span>
+        )
+      </p>
+      <p>
+        Results written to dataSource
+      </p>
+      <div
+        class="bp6-callout execution-error-pane bp6-callout-has-body-content bp6-callout-icon"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-error"
+          tabindex="-1"
+        >
+          <svg
+            data-icon="error"
+          />
+        </span>
+        <p
+          class="error-message-text"
+        >
+          <a
+            href="https://druid.apache.org/docs/latest/multi-stage-query/reference#error_TooManyWarnings"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            TooManyWarnings
+          </a>
+          : 
+          Too many warnings of type CannotParseExternalData generated (max = 2)
+        </p>
+        <div>
+          Failed task ID: 
+          <a
+            class="click-to-copy"
+            data-tooltip="Click to copy:
+query-26d490c6-c06d-4cd2-938f-bc5f7f982754-worker0_0"
+          >
+            query-26d490c6-c06d-4cd2-938f-bc5f7f982754-worker0_0
+          </a>
+           (on host: 
+          <a
+            class="click-to-copy"
+            data-tooltip="Click to copy:
+localhost"
+          >
+            localhost
+          </a>
+          )
+        </div>
+        <div>
+          Debug: 
+          <a>
+            get query detail archive
+          </a>
+        </div>
+      </div>
+      <div
+        class="console-table execution-stages-pane -striped -highlight padded-header"
+      >
+        <div
+          class="ct-table"
+          role="grid"
+        >
+          <div
+            class="ct-thead -header"
+            style="min-width: 1180px;"
+          >
+            <div
+              class="ct-tr"
+              role="row"
+            >
+              <div
+                class="ct-th"
+                role="columnheader"
+                style="flex: 35 0 auto; width: 35px; max-width: 35px;"
+                tabindex="-1"
+              >
+                <div
+                  class=""
+                />
+              </div>
+              <div
+                class="ct-th ct-resizable-header"
+                role="columnheader"
+                style="flex: 160 0 auto; width: 160px; max-width: 160px;"
+                tabindex="-1"
+              >
+                <div
+                  class="ct-resizable-header-content"
+                >
+                  Stage
+                  <br />
+                  <i>
+                    processorType
+                  </i>
+                </div>
+                <div
+                  class="ct-resizer"
+                />
+              </div>
+              <div
+                class="ct-th ct-resizable-header"
+                role="columnheader"
+                style="flex: 150 0 auto; width: 150px; max-width: 150px;"
+                tabindex="-1"
+              >
+                <div
+                  class="ct-resizable-header-content"
+                >
+                  Counter
+                </div>
+                <div
+                  class="ct-resizer"
+                />
+              </div>
+              <div
+                class="ct-th ct-resizable-header"
+                role="columnheader"
+                style="flex: 320 0 auto; width: 320px; max-width: 320px;"
+                tabindex="-1"
+              >
+                <div
+                  class="ct-resizable-header-content"
+                >
+                  Rows processed
+                  <br />
+                  <i>
+                    rows   (input files)
+                  </i>
+                </div>
+                <div
+                  class="ct-resizer"
+                />
+              </div>
+              <div
+                class="ct-th ct-resizable-header"
+                role="columnheader"
+                style="flex: 150 0 auto; width: 150px; max-width: 150px;"
+                tabindex="-1"
+              >
+                <div
+                  class="ct-resizable-header-content"
+                >
+                  Processing rate
+                  <br />
+                  <i>
+                    rows/s
+                  </i>
+                </div>
+                <div
+                  class="ct-resizer"
+                />
+              </div>
+              <div
+                class="ct-th ct-resizable-header"
+                role="columnheader"
+                style="flex: 170 0 auto; width: 170px; max-width: 170px;"
+                tabindex="-1"
+              >
+                <div
+                  class="ct-resizable-header-content"
+                >
+                  Timing
+                </div>
+                <div
+                  class="ct-resizer"
+                />
+              </div>
+              <div
+                class="ct-th ct-resizable-header"
+                role="columnheader"
+                style="flex: 75 0 auto; width: 75px; max-width: 75px;"
+                tabindex="-1"
+              >
+                <div
+                  class="ct-resizable-header-content"
+                >
+                  Num
+                  <br />
+                  workers
+                </div>
+                <div
+                  class="ct-resizer"
+                />
+              </div>
+              <div
+                class="ct-th ct-resizable-header"
+                role="columnheader"
+                style="flex: 120 0 auto; width: 120px; max-width: 120px;"
+                tabindex="-1"
+              >
+                <div
+                  class="ct-resizable-header-content"
+                >
+                  Output
+                </div>
+                <div
+                  class="ct-resizer"
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="ct-tbody"
+            style="min-width: 1180px;"
+          >
+            <div
+              class="ct-tr-group"
+              role="rowgroup"
+            >
+              <div
+                class="ct-tr -odd"
+                role="row"
+              >
+                <div
+                  class="ct-td ct-expandable"
+                  role="gridcell"
+                  style="flex: 35 0 auto; width: 35px; max-width: 35px;"
+                >
+                  <div
+                    class="ct-expander"
+                  >
+                    •
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 160 0 auto; width: 160px; max-width: 160px;"
+                >
+                  <div>
+                    <span
+                      class="stage"
+                    >
+                      Stage0
+                    </span>
+                  </div>
+                  <div>
+                    scan
+                  </div>
+                  <div
+                    class="detail-line"
+                  >
+                    (with sort)
+                  </div>
+                  <div
+                    class="error-warning"
+                  >
+                    <button
+                      class="bp6-button bp6-intent-warning bp6-small bp6-minimal"
+                      data-tooltip="CannotParseExternalData: 3"
+                      type="button"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="bp6-icon bp6-icon-warning-sign"
+                      >
+                        <svg
+                          data-icon="warning-sign"
+                        />
+                      </span>
+                      <span
+                        class="bp6-button-text"
+                      >
+                        3
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 150 0 auto; width: 150px; max-width: 150px;"
+                >
+                  <div>
+                    Input
+                     
+                    <span
+                      class="external"
+                      data-tooltip="https://static.imply.io/example-data/kttm-with-issues/kttm-blank-lines.json"
+                    >
+                      http external
+                    </span>
+                  </div>
+                  <div
+                    class="counter-spacer extend-right"
+                  />
+                  <div>
+                    Processor output
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 320 0 auto; width: 320px; max-width: 320px;"
+                >
+                  <div
+                    class="data-transfer"
+                    data-tooltip="Input http external (input0) uncompressed size: 7.66KB (does not represent size on disk)"
+                  >
+                    <span
+                      class="braced-text"
+                    >
+                      <span
+                        class="brace-text"
+                      >
+                        00
+                      </span>
+                      <span
+                        class="real-text"
+                      >
+                        10
+                      </span>
+                    </span>
+                     
+                     
+                     
+                    <span
+                      class="braced-text"
+                    >
+                      <span
+                        class="brace-text"
+                      >
+                        0 /GB 0
+                      </span>
+                      <span
+                        class="real-text"
+                      >
+                        1 / 1
+                      </span>
+                    </span>
+                  </div>
+                  <div
+                    class="counter-spacer extend-left"
+                  />
+                  <div
+                    class="data-transfer"
+                    data-tooltip="Processor output frames: 1
+Processor output uncompressed size: 712.00B (does not represent size on disk)"
+                  >
+                    <span
+                      class="braced-text"
+                    >
+                      <span
+                        class="brace-text"
+                      >
+                        00
+                      </span>
+                      <span
+                        class="real-text"
+                      >
+                        10
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 150 0 auto; width: 150px; max-width: 150px;"
+                >
+                  <span
+                    class="braced-text moon"
+                    data-tooltip="Unknown byte rate"
+                  >
+                    <span
+                      class="brace-text"
+                    >
+                      0
+                    </span>
+                    <span
+                      class="real-text"
+                    >
+                      2
+                    </span>
+                  </span>
+                </div>
+                <div
+                  class="ct-td"
+                  role="gridcell"
+                  style="flex: 170 0 auto; width: 170px; max-width: 170px;"
+                >
+                  <div
+                    class="timing-value"
+                    data-tooltip="Start: T+0:00:00.224 (2024-01-23T19:56:44.857Z)
+Duration: 0:00:04.259"
+                  >
+                    <div
+                      class="timing-bar"
+                      style="left: 4.99665402632166%; width: max(95.00334597367835%, 1px);"
+                    />
+                    <div>
+                      Start: T+0:00:00.224
+                    </div>
+                    <div>
+                      Duration: 
+                      0:00:04
+                    </div>
+                    <div
+                      class="detail-line"
+                    >
+                      Failed
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 75 0 auto; width: 75px; max-width: 75px;"
+                >
+                  1
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 120 0 auto; width: 120px; max-width: 120px;"
+                >
+                  <div
+                    data-tooltip="Partition by: __bucket
+Cluster by: __boost"
+                  >
+                    <div />
+                    <div
+                      class="detail-line"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="ct-tr-group"
+              role="rowgroup"
+            >
+              <div
+                class="ct-tr -even"
+                role="row"
+              >
+                <div
+                  class="ct-td ct-expandable"
+                  role="gridcell"
+                  style="flex: 35 0 auto; width: 35px; max-width: 35px;"
+                >
+                  <div
+                    class="ct-expander"
+                  >
+                    •
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 160 0 auto; width: 160px; max-width: 160px;"
+                >
+                  <div>
+                    <span
+                      class="stage"
+                    >
+                      Stage1
+                    </span>
+                  </div>
+                  <div>
+                    segmentGenerator
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 150 0 auto; width: 150px; max-width: 150px;"
+                >
+                  <div>
+                    Input
+                     
+                    <span
+                      class="stage"
+                    >
+                      Stage0
+                    </span>
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 320 0 auto; width: 320px; max-width: 320px;"
+                >
+                  <div
+                    class="data-transfer"
+                    data-tooltip="Input Stage0 (input0): no size info"
+                  >
+                    <span
+                      class="braced-text"
+                    >
+                      <span
+                        class="brace-text"
+                      >
+                        00
+                      </span>
+                      <span
+                        class="real-text"
+                      />
+                    </span>
+                  </div>
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 150 0 auto; width: 150px; max-width: 150px;"
+                />
+                <div
+                  class="ct-td"
+                  role="gridcell"
+                  style="flex: 170 0 auto; width: 170px; max-width: 170px;"
+                />
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 75 0 auto; width: 75px; max-width: 75px;"
+                >
+                  0
+                </div>
+                <div
+                  class="ct-td padded"
+                  role="gridcell"
+                  style="flex: 120 0 auto; width: 120px; max-width: 120px;"
+                >
+                  <div
+                    data-tooltip="No clusterBy"
+                  >
+                    <div />
+                    <div
+                      class="detail-line"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 5 empty rows -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ExecutionDetailsPane matches snapshot with init tab 1`] = `
+<div
+  class="fancy-tab-pane execution-details-pane"
+>
+  <div
+    class="side-bar"
+  >
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-many-to-one"
+      >
+        <svg
+          data-icon="many-to-one"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        General
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-application"
+      >
+        <svg
+          data-icon="application"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        SQL query
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-cog"
+      >
+        <svg
+          data-icon="cog"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        Native query
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-minimal tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-error"
+      >
+        <svg
+          data-icon="error"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        Error
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-intent-primary tab-button"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-warning-sign"
+      >
+        <svg
+          data-icon="warning-sign"
+        />
+      </span>
+      <span
+        class="bp6-button-text"
+      >
+        Warnings
+      </span>
+    </button>
+  </div>
+  <div
+    class="main-section"
+  >
+    <div
+      class="execution-warnings-pane"
+    >
+      <div
+        class="bp6-callout warning-callout bp6-callout-has-body-content bp6-callout-icon"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-warning-sign"
+          tabindex="-1"
+        >
+          <svg
+            data-icon="warning-sign"
+          />
+        </span>
+        <h5
+          class="bp6-heading"
+        >
+          CannotParseExternalData
+        </h5>
+        <p>
+          Unable to parse row [] (Path: https://static.imply.io/example-data/kttm-with-issues/kttm-blank-lines.json, Record: 3, Line: 3)
+        </p>
+        <button
+          class="bp6-button"
+          type="button"
+        >
+          <span
+            class="bp6-button-text"
+          >
+            Show stack
+          </span>
+          <span
+            aria-hidden="true"
+            class="bp6-icon bp6-icon-caret-down"
+          >
+            <svg
+              data-icon="caret-down"
+            />
+          </span>
+        </button>
+        <div
+          class="bp6-collapse"
+        >
+          <div
+            aria-hidden="true"
+            class="bp6-collapse-body"
+            style="transform: translateY(-undefinedpx);"
+          />
+        </div>
+      </div>
+      <div
+        class="bp6-callout warning-callout bp6-callout-has-body-content bp6-callout-icon"
+      >
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-warning-sign"
+          tabindex="-1"
+        >
+          <svg
+            data-icon="warning-sign"
+          />
+        </span>
+        <h5
+          class="bp6-heading"
+        >
+          CannotParseExternalData
+        </h5>
+        <p>
+          Unable to parse row [] (Path: https://static.imply.io/example-data/kttm-with-issues/kttm-blank-lines.json, Record: 6, Line: 7)
+        </p>
+        <button
+          class="bp6-button"
+          type="button"
+        >
+          <span
+            class="bp6-button-text"
+          >
+            Show stack
+          </span>
+          <span
+            aria-hidden="true"
+            class="bp6-icon bp6-icon-caret-down"
+          >
+            <svg
+              data-icon="caret-down"
+            />
+          </span>
+        </button>
+        <div
+          class="bp6-collapse"
+        >
+          <div
+            aria-hidden="true"
+            class="bp6-collapse-body"
+            style="transform: translateY(-undefinedpx);"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

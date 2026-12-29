@@ -1,0 +1,28 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`HomeViewCard matches snapshot 1`] = `
+<a
+  class="home-view-card some-card"
+  href="#somewhere"
+>
+  <div
+    class="bp6-card bp6-elevation-1 bp6-interactive"
+  >
+    <h5
+      class="bp6-heading"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-database"
+      >
+        <svg
+          data-icon="database"
+        />
+      </span>
+       
+      Something
+    </h5>
+    Thigns
+  </div>
+</a>
+`;

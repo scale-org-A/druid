@@ -1,0 +1,98 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`FormEditor matches snapshot 1`] = `
+<div
+  class="form-editor"
+>
+  <div
+    class="auto-form"
+  >
+    <div
+      class="bp6-form-group form-group-with-info"
+    >
+      <label
+        class="bp6-label"
+      >
+        Input format
+         
+        <span
+          class="bp6-text-muted"
+        >
+          <span
+            class="info-popover bp6-popover-target"
+          >
+            <span
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-hidden="true"
+              class="bp6-icon bp6-icon-info-sign"
+            >
+              <svg
+                data-icon="info-sign"
+              />
+            </span>
+          </span>
+        </span>
+      </label>
+      <div
+        class="bp6-form-content"
+      >
+        <div
+          class="formatted-input suggestible-input"
+        >
+          <div
+            class="bp6-input-group bp6-intent-primary"
+          >
+            <input
+              aria-disabled="false"
+              class="bp6-input"
+              placeholder=""
+              type="text"
+              value=""
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="apply-cancel-buttons"
+  >
+    <button
+      class="bp6-button bp6-intent-danger delete"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-trash"
+      >
+        <svg
+          data-icon="trash"
+        />
+      </span>
+    </button>
+    <button
+      class="bp6-button"
+      type="button"
+    >
+      <span
+        class="bp6-button-text"
+      >
+        Cancel
+      </span>
+    </button>
+    <button
+      class="bp6-button bp6-disabled bp6-intent-primary"
+      disabled=""
+      tabindex="-1"
+      type="button"
+    >
+      <span
+        class="bp6-button-text"
+      >
+        Apply
+      </span>
+    </button>
+  </div>
+</div>
+`;

@@ -1,0 +1,178 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`HistoryDialog matches snapshot 1`] = `
+<div
+  class="bp6-portal"
+>
+  <div
+    aria-live="polite"
+    class="bp6-overlay bp6-overlay-open bp6-overlay-scroll-container"
+  >
+    <div
+      class="bp6-overlay-start-focus-trap bp6-overlay-appear bp6-overlay-appear-active"
+      tabindex="0"
+    />
+    <div
+      class="bp6-overlay-backdrop bp6-overlay-appear bp6-overlay-appear-active"
+    />
+    <div
+      class="bp6-dialog-container bp6-overlay-content bp6-overlay-appear bp6-overlay-appear-active"
+      tabindex="0"
+    >
+      <div
+        aria-labelledby="title-bp-dialog-0"
+        aria-modal="true"
+        class="bp6-dialog history-dialog"
+        role="dialog"
+      >
+        <div
+          class="bp6-dialog-header"
+        >
+          <h2
+            class="bp6-heading"
+            id="title-bp-dialog-0"
+          >
+            History
+          </h2>
+          <button
+            aria-label="Close"
+            class="bp6-button bp6-minimal bp6-dialog-close-button"
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              class="bp6-icon bp6-icon-small-cross"
+            >
+              <svg
+                data-icon="small-cross"
+              />
+            </span>
+          </button>
+        </div>
+        <div
+          class="bp6-dialog-body"
+        >
+          <div
+            class="bp6-tabs bp6-vertical"
+          >
+            <div
+              class="bp6-tab-list"
+              role="tablist"
+            >
+              <div
+                class="bp6-tab-indicator-wrapper"
+                style="height: 0px; transform: translateX(0px) translateY(0px); width: 0px; transition: none;"
+              >
+                <div
+                  class="bp6-tab-indicator"
+                />
+              </div>
+              <div
+                aria-controls="bp6-tab-panel_undefined_0"
+                aria-expanded="true"
+                aria-selected="true"
+                class="bp6-tab"
+                data-tab-id="0"
+                data-tooltip="2025-04-03 02:01:00"
+                id="bp6-tab-title_undefined_0"
+                role="tab"
+                tabindex="0"
+              >
+                test @ 2025-04-03 02:01:00
+              </div>
+              <div
+                aria-controls="bp6-tab-panel_undefined_1"
+                aria-expanded="false"
+                aria-selected="false"
+                class="bp6-tab"
+                data-tab-id="1"
+                data-tooltip="2025-04-03 01:01:00"
+                id="bp6-tab-title_undefined_1"
+                role="tab"
+                tabindex="-1"
+              >
+                test @ 2025-04-03 01:01:00
+              </div>
+              <div
+                class="bp6-flex-expander"
+              />
+            </div>
+            <div
+              aria-hidden="false"
+              aria-labelledby="bp6-tab-title_undefined_0"
+              class="bp6-tab-panel panel"
+              id="bp6-tab-panel_undefined_0"
+              role="tabpanel"
+            >
+              <div
+                class="show-value"
+              >
+                <div
+                  class="top-actions"
+                >
+                  <div
+                    class="bp6-button-group right-buttons"
+                  >
+                    <button
+                      class="bp6-button bp6-minimal"
+                      type="button"
+                    >
+                      <span
+                        class="bp6-button-text"
+                      >
+                        Diff with previous
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="main-area"
+                >
+                  <textarea
+                    class="bp6-input bp6-text-area"
+                    readonly=""
+                  >
+                    {
+  "name": "test"
+}
+                  </textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bp6-dialog-footer"
+        >
+          <div
+            class="bp6-dialog-footer-actions"
+          >
+            <button
+              class="bp6-button"
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                class="bp6-icon bp6-icon-arrow-left"
+              >
+                <svg
+                  data-icon="arrow-left"
+                />
+              </span>
+              <span
+                class="bp6-button-text"
+              >
+                Back
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="bp6-overlay-end-focus-trap bp6-overlay-appear bp6-overlay-appear-active"
+      tabindex="0"
+    />
+  </div>
+</div>
+`;

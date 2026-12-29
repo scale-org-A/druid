@@ -1,0 +1,71 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`FormJsonSelector matches snapshot form json 1`] = `
+<div
+  class="bp6-form-group form-json-selector"
+>
+  <div
+    class="bp6-form-content"
+  >
+    <div
+      class="bp6-button-group bp6-fill"
+    >
+      <button
+        class="bp6-button"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          Form
+        </span>
+      </button>
+      <button
+        class="bp6-button bp6-active"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          JSON
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FormJsonSelector matches snapshot form tab 1`] = `
+<div
+  class="bp6-form-group form-json-selector"
+>
+  <div
+    class="bp6-form-content"
+  >
+    <div
+      class="bp6-button-group bp6-fill"
+    >
+      <button
+        class="bp6-button bp6-active"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          Form
+        </span>
+      </button>
+      <button
+        class="bp6-button"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          JSON
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+`;

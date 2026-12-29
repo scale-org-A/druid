@@ -1,0 +1,474 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`AutoForm matches snapshot 1`] = `
+<div
+  class="auto-form"
+>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test number
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="bp6-control-group bp6-fill fancy-numeric-input bp6-numeric-input"
+        role="group"
+      >
+        <div
+          class="bp6-input-group"
+        >
+          <input
+            aria-valuemin="0"
+            autocomplete="off"
+            class="bp6-input"
+            placeholder=""
+            type="text"
+            value=""
+          />
+        </div>
+        <div
+          class="bp6-button-group bp6-vertical bp6-fixed"
+        >
+          <button
+            aria-label="increment"
+            class="bp6-button"
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              class="bp6-icon bp6-icon-chevron-up"
+            >
+              <svg
+                data-icon="chevron-up"
+              />
+            </span>
+          </button>
+          <button
+            aria-label="decrement"
+            class="bp6-button"
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              class="bp6-icon bp6-icon-chevron-down"
+            >
+              <svg
+                data-icon="chevron-down"
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test size bytes
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="bp6-control-group bp6-fill bp6-numeric-input"
+        role="group"
+      >
+        <div
+          class="bp6-input-group"
+        >
+          <input
+            aria-disabled="false"
+            aria-valuemin="0"
+            aria-valuenow="0"
+            autocomplete="off"
+            class="bp6-input"
+            id="numericInput-0"
+            min="0"
+            role="spinbutton"
+            type="text"
+            value=""
+          />
+        </div>
+        <div
+          class="bp6-button-group bp6-vertical bp6-fixed"
+        >
+          <button
+            aria-controls="numericInput-0"
+            aria-label="increment"
+            class="bp6-button"
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              class="bp6-icon bp6-icon-chevron-up"
+            >
+              <svg
+                data-icon="chevron-up"
+              />
+            </span>
+          </button>
+          <button
+            aria-controls="numericInput-0"
+            aria-label="decrement"
+            class="bp6-button"
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              class="bp6-icon bp6-icon-chevron-down"
+            >
+              <svg
+                data-icon="chevron-down"
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test string
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="formatted-input suggestible-input"
+      >
+        <div
+          class="bp6-input-group"
+        >
+          <input
+            aria-disabled="false"
+            class="bp6-input"
+            placeholder=""
+            type="text"
+            value=""
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test string with default
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="formatted-input suggestible-input"
+      >
+        <div
+          class="bp6-input-group"
+        >
+          <input
+            aria-disabled="false"
+            class="bp6-input"
+            placeholder=""
+            type="text"
+            value="Hello World"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test string with multiline
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="formatted-input suggestible-input"
+      >
+        <textarea
+          class="bp6-input bp6-text-area"
+          placeholder=""
+        >
+          Hello World
+        </textarea>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test boolean
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="bp6-segmented-control"
+        role="radiogroup"
+      >
+        <button
+          aria-checked="false"
+          class="bp6-button bp6-small bp6-minimal"
+          role="radio"
+          tabindex="0"
+          type="button"
+        >
+          <span
+            class="bp6-button-text"
+          >
+            False
+          </span>
+        </button>
+        <button
+          aria-checked="false"
+          class="bp6-button bp6-small bp6-minimal"
+          role="radio"
+          tabindex="-1"
+          type="button"
+        >
+          <span
+            class="bp6-button-text"
+          >
+            True
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test boolean with default
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="bp6-segmented-control"
+        role="radiogroup"
+      >
+        <button
+          aria-checked="true"
+          class="bp6-button bp6-small"
+          role="radio"
+          tabindex="0"
+          type="button"
+        >
+          <span
+            class="bp6-button-text"
+          >
+            False
+          </span>
+        </button>
+        <button
+          aria-checked="false"
+          class="bp6-button bp6-small bp6-minimal"
+          role="radio"
+          tabindex="-1"
+          type="button"
+        >
+          <span
+            class="bp6-button-text"
+          >
+            True
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test string array
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="array-input"
+      >
+        <textarea
+          class="bp6-input bp6-text-area bp6-fill"
+          placeholder=""
+        />
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test string array with default
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="array-input"
+      >
+        <textarea
+          class="bp6-input bp6-text-area bp6-fill"
+          placeholder=""
+        >
+          Hello, World
+        </textarea>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test json
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="json-input"
+      >
+        <div
+          class="code-editor"
+          style="height: 8vh;"
+        >
+          <div
+            class="cm-editor"
+          >
+            <!-- Code editor, language: hjson, value: "" -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group form-group-with-info"
+  >
+    <label
+      class="bp6-label"
+    >
+      Test string required and default value
+       
+      <span
+        class="bp6-text-muted"
+      />
+    </label>
+    <div
+      class="bp6-form-content"
+    >
+      <div
+        class="formatted-input suggestible-input"
+      >
+        <div
+          class="bp6-input-group bp6-intent-primary"
+        >
+          <input
+            aria-disabled="false"
+            class="bp6-input"
+            placeholder=""
+            type="text"
+            value=""
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="bp6-form-group"
+  >
+    <div
+      class="bp6-form-content"
+    >
+      <button
+        class="bp6-button bp6-minimal"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          Show more
+        </span>
+        <span
+          aria-hidden="true"
+          class="bp6-icon bp6-icon-chevron-down"
+        >
+          <svg
+            data-icon="chevron-down"
+          />
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+`;

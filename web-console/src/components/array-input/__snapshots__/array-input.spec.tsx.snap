@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ArrayInput matches snapshot 1`] = `
+<div
+  class="array-input test"
+>
+  <textarea
+    class="bp6-input bp6-text-area bp6-fill test"
+    placeholder="test"
+  >
+    apple, banana, pear
+  </textarea>
+  <span
+    class="suggestion-button bp6-popover-target"
+  >
+    <button
+      aria-expanded="false"
+      aria-haspopup="menu"
+      class="bp6-button bp6-minimal"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        class="bp6-icon bp6-icon-plus"
+      >
+        <svg
+          data-icon="plus"
+        />
+      </span>
+    </button>
+  </span>
+</div>
+`;

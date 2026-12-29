@@ -1,0 +1,36 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ShowValue matches snapshot 1`] = `
+<div
+  class="show-value"
+>
+  <div
+    class="top-actions"
+  >
+    <div
+      class="bp6-button-group right-buttons"
+    >
+      <button
+        class="bp6-button bp6-minimal"
+        type="button"
+      >
+        <span
+          class="bp6-button-text"
+        >
+          Download
+        </span>
+      </button>
+    </div>
+  </div>
+  <div
+    class="main-area"
+  >
+    <textarea
+      class="bp6-input bp6-text-area"
+      readonly=""
+    >
+      { hello: 'world' }
+    </textarea>
+  </div>
+</div>
+`;

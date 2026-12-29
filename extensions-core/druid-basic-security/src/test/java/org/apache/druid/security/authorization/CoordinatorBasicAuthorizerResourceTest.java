@@ -1,0 +1,1081 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+package org.apache.druid.security.authorization;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.smile.SmileFactory;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
+import org.apache.druid.audit.AuditManager;
+import org.apache.druid.java.util.common.StringUtils;
+import org.apache.druid.java.util.common.concurrent.Execs;
+import org.apache.druid.metadata.JUnit5TestDerbyConnector;
+import org.apache.druid.metadata.MetadataStorageTablesConfig;
+import org.apache.druid.metadata.TestDerbyConnector;
+import org.apache.druid.security.basic.BasicAuthCommonCacheConfig;
+import org.apache.druid.security.basic.BasicAuthUtils;
+import org.apache.druid.security.basic.authorization.BasicRoleBasedAuthorizer;
+import org.apache.druid.security.basic.authorization.db.updater.CoordinatorBasicAuthorizerMetadataStorageUpdater;
+import org.apache.druid.security.basic.authorization.endpoint.BasicAuthorizerResource;
+import org.apache.druid.security.basic.authorization.endpoint.CoordinatorBasicAuthorizerResourceHandler;
+import org.apache.druid.security.basic.authorization.entity.BasicAuthorizerGroupMapping;
+import org.apache.druid.security.basic.authorization.entity.BasicAuthorizerGroupMappingFull;
+import org.apache.druid.security.basic.authorization.entity.BasicAuthorizerPermission;
+import org.apache.druid.security.basic.authorization.entity.BasicAuthorizerRole;
+import org.apache.druid.security.basic.authorization.entity.BasicAuthorizerRoleFull;
+import org.apache.druid.security.basic.authorization.entity.BasicAuthorizerUser;
+import org.apache.druid.security.basic.authorization.entity.BasicAuthorizerUserFull;
+import org.apache.druid.server.security.Action;
+import org.apache.druid.server.security.AuthValidator;
+import org.apache.druid.server.security.AuthorizerMapper;
+import org.apache.druid.server.security.Resource;
+import org.apache.druid.server.security.ResourceAction;
+import org.apache.druid.server.security.ResourceType;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.ws.rs.core.Response;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+
+@ExtendWith(MockitoExtension.class)
+public class CoordinatorBasicAuthorizerResourceTest
+{
+  private static final String AUTHORIZER_NAME = "test";
+  private static final String AUTHORIZER_NAME2 = "test2";
+  private static final String AUTHORIZER_NAME3 = "test3";
+
+  @RegisterExtension
+  public static final JUnit5TestDerbyConnector DERBY_CONNECTOR_RULE = new JUnit5TestDerbyConnector();
+  @Mock
+  private AuthValidator authValidator;
+  @Mock
+  private HttpServletRequest req;
+  @Mock
+  private AuditManager auditManager;
+
+  private TestDerbyConnector connector;
+  private MetadataStorageTablesConfig tablesConfig;
+  private BasicAuthorizerResource resource;
+  private CoordinatorBasicAuthorizerMetadataStorageUpdater storageUpdater;
+
+  @BeforeEach
+  public void setUp()
+  {
+    connector = DERBY_CONNECTOR_RULE.getConnector();
+    tablesConfig = DERBY_CONNECTOR_RULE.metadataTablesConfigSupplier().get();
+    connector.createConfigTable();
+
+    AuthorizerMapper authorizerMapper = new AuthorizerMapper(
+        ImmutableMap.of(
+            AUTHORIZER_NAME,
+            new BasicRoleBasedAuthorizer(
+                null,
+                AUTHORIZER_NAME,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ),
+            AUTHORIZER_NAME2,
+            new BasicRoleBasedAuthorizer(
+                null,
+                AUTHORIZER_NAME2,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ),
+            AUTHORIZER_NAME3,
+            new BasicRoleBasedAuthorizer(
+                null,
+                AUTHORIZER_NAME3,
+                null,
+                null,
+                "adminGroupMapping",
+                null,
+                null,
+                null
+            )
+        )
+    );
+
+    storageUpdater = new CoordinatorBasicAuthorizerMetadataStorageUpdater(
+        authorizerMapper,
+        connector,
+        tablesConfig,
+        new BasicAuthCommonCacheConfig(null, null, null, null),
+        new ObjectMapper(new SmileFactory()),
+        new NoopBasicAuthorizerCacheNotifier(),
+        null
+    );
+
+    resource = new BasicAuthorizerResource(
+        new CoordinatorBasicAuthorizerResourceHandler(
+            storageUpdater,
+            authorizerMapper,
+            new ObjectMapper(new SmileFactory())
+        ),
+        authValidator,
+        auditManager
+    );
+
+    storageUpdater.start();
+  }
+
+  @AfterEach
+  public void tearDown()
+  {
+    storageUpdater.stop();
+  }
+
+  @Test
+  public void testSeparateDatabaseTables()
+  {
+    Response response = resource.getAllUsers(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of(BasicAuthUtils.ADMIN_NAME, BasicAuthUtils.INTERNAL_USER_NAME),
+        response.getEntity()
+    );
+
+    response = resource.getAllUsers(req, AUTHORIZER_NAME2);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of(BasicAuthUtils.ADMIN_NAME, BasicAuthUtils.INTERNAL_USER_NAME),
+        response.getEntity()
+    );
+
+    response = resource.getAllGroupMappings(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of(),
+        response.getEntity()
+    );
+
+    response = resource.getAllGroupMappings(req, AUTHORIZER_NAME2);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of(),
+        response.getEntity()
+    );
+
+    response = resource.getAllGroupMappings(req, AUTHORIZER_NAME3);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of("adminGroupMapping"),
+        response.getEntity()
+    );
+
+    resource.createUser(req, AUTHORIZER_NAME, "druid");
+    resource.createUser(req, AUTHORIZER_NAME, "druid2");
+    resource.createUser(req, AUTHORIZER_NAME, "druid3");
+    resource.createGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", new BasicAuthorizerGroupMapping("druidGroupMapping", "", new HashSet<>()));
+    resource.createGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", new BasicAuthorizerGroupMapping("druid2GroupMapping", "", new HashSet<>()));
+    resource.createGroupMapping(req, AUTHORIZER_NAME, "druid3GroupMapping", new BasicAuthorizerGroupMapping("druid3GroupMapping", "", new HashSet<>()));
+
+    resource.createUser(req, AUTHORIZER_NAME2, "druid4");
+    resource.createUser(req, AUTHORIZER_NAME2, "druid5");
+    resource.createUser(req, AUTHORIZER_NAME2, "druid6");
+    resource.createGroupMapping(req, AUTHORIZER_NAME2, "druid4GroupMapping", new BasicAuthorizerGroupMapping("druid4GroupMapping", "", new HashSet<>()));
+    resource.createGroupMapping(req, AUTHORIZER_NAME2, "druid5GroupMapping", new BasicAuthorizerGroupMapping("druid5GroupMapping", "", new HashSet<>()));
+    resource.createGroupMapping(req, AUTHORIZER_NAME2, "druid6GroupMapping", new BasicAuthorizerGroupMapping("druid6GroupMapping", "", new HashSet<>()));
+
+    Set<String> expectedUsers = ImmutableSet.of(
+        BasicAuthUtils.ADMIN_NAME,
+        BasicAuthUtils.INTERNAL_USER_NAME,
+        "druid",
+        "druid2",
+        "druid3"
+    );
+
+    Set<String> expectedUsers2 = ImmutableSet.of(
+        BasicAuthUtils.ADMIN_NAME,
+        BasicAuthUtils.INTERNAL_USER_NAME,
+        "druid4",
+        "druid5",
+        "druid6"
+    );
+
+    response = resource.getAllUsers(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUsers, response.getEntity());
+
+    response = resource.getAllUsers(req, AUTHORIZER_NAME2);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUsers2, response.getEntity());
+
+    Set<String> expectedGroupMappings = ImmutableSet.of(
+        "druidGroupMapping",
+        "druid2GroupMapping",
+        "druid3GroupMapping"
+    );
+
+    Set<String> expectedGroupMappings2 = ImmutableSet.of(
+        "druid4GroupMapping",
+        "druid5GroupMapping",
+        "druid6GroupMapping"
+    );
+
+    response = resource.getAllGroupMappings(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedGroupMappings, response.getEntity());
+
+    response = resource.getAllGroupMappings(req, AUTHORIZER_NAME2);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedGroupMappings2, response.getEntity());
+  }
+
+  @Test
+  public void testInvalidAuthorizer()
+  {
+    Response response = resource.getAllUsers(req, "invalidName");
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(
+        errorMapWithMsg("Basic authorizer with name [invalidName] does not exist."),
+        response.getEntity()
+    );
+  }
+
+  @Test
+  public void testGetAllUsers()
+  {
+    Response response = resource.getAllUsers(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of(BasicAuthUtils.ADMIN_NAME, BasicAuthUtils.INTERNAL_USER_NAME),
+        response.getEntity()
+    );
+
+    resource.createUser(req, AUTHORIZER_NAME, "druid");
+    resource.createUser(req, AUTHORIZER_NAME, "druid2");
+    resource.createUser(req, AUTHORIZER_NAME, "druid3");
+
+    Set<String> expectedUsers = ImmutableSet.of(
+        BasicAuthUtils.ADMIN_NAME,
+        BasicAuthUtils.INTERNAL_USER_NAME,
+        "druid",
+        "druid2",
+        "druid3"
+    );
+
+    response = resource.getAllUsers(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUsers, response.getEntity());
+  }
+
+  @Test
+  public void testGetAllGroupMappings()
+  {
+    Response response = resource.getAllGroupMappings(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of(),
+        response.getEntity()
+    );
+
+    resource.createGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", new BasicAuthorizerGroupMapping("druidGroupMapping", "", new HashSet<>()));
+    resource.createGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", new BasicAuthorizerGroupMapping("druid2GroupMapping", "", new HashSet<>()));
+    resource.createGroupMapping(req, AUTHORIZER_NAME, "druid3GroupMapping", new BasicAuthorizerGroupMapping("druid3GroupMapping", "", new HashSet<>()));
+
+    Set<String> expectedGroupMappings = ImmutableSet.of(
+        "druidGroupMapping",
+        "druid2GroupMapping",
+        "druid3GroupMapping"
+    );
+
+    response = resource.getAllGroupMappings(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedGroupMappings, response.getEntity());
+  }
+
+  @Test
+  public void testGetAllRoles()
+  {
+    Response response = resource.getAllRoles(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(
+        ImmutableSet.of(BasicAuthUtils.ADMIN_NAME, BasicAuthUtils.INTERNAL_USER_NAME),
+        response.getEntity()
+    );
+
+    resource.createRole(req, AUTHORIZER_NAME, "druid");
+    resource.createRole(req, AUTHORIZER_NAME, "druid2");
+    resource.createRole(req, AUTHORIZER_NAME, "druid3");
+
+    Set<String> expectedRoles = ImmutableSet.of(
+        BasicAuthUtils.ADMIN_NAME,
+        BasicAuthUtils.INTERNAL_USER_NAME,
+        "druid",
+        "druid2",
+        "druid3"
+    );
+
+    response = resource.getAllRoles(req, AUTHORIZER_NAME);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedRoles, response.getEntity());
+  }
+
+  @Test
+  public void testCreateDeleteUser()
+  {
+    Response response = resource.createUser(req, AUTHORIZER_NAME, "druid");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", null);
+    Assertions.assertEquals(200, response.getStatus());
+
+    BasicAuthorizerUser expectedUser = new BasicAuthorizerUser(
+        "druid",
+        ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedUser, response.getEntity());
+
+    response = resource.deleteUser(req, AUTHORIZER_NAME, "druid");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.deleteUser(req, AUTHORIZER_NAME, "druid");
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(errorMapWithMsg("User [druid] does not exist."), response.getEntity());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", null);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(errorMapWithMsg("User [druid] does not exist."), response.getEntity());
+  }
+
+  @Test
+  public void testCreateDeleteGroupMapping()
+  {
+    Response response = resource.createGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", new BasicAuthorizerGroupMapping("druidGroupMapping", "", new HashSet<>()));
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", null);
+    Assertions.assertEquals(200, response.getStatus());
+
+    BasicAuthorizerGroupMapping expectedGroupMapping = new BasicAuthorizerGroupMapping(
+        "druidGroupMapping",
+        "", ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedGroupMapping, response.getEntity());
+
+    response = resource.deleteGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.deleteGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping");
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(errorMapWithMsg("Group mapping [druidGroupMapping] does not exist."), response.getEntity());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", null);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(errorMapWithMsg("Group mapping [druidGroupMapping] does not exist."), response.getEntity());
+  }
+
+  @Test
+  public void testCreateDeleteRole()
+  {
+    Response response = resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+
+    BasicAuthorizerRoleFull expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, ImmutableList.of());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    response = resource.deleteRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.deleteRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(errorMapWithMsg("Role [druidRole] does not exist."), response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(errorMapWithMsg("Role [druidRole] does not exist."), response.getEntity());
+  }
+
+  @Test
+  public void testUserRoleAssignment()
+  {
+    Response response = resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createUser(req, AUTHORIZER_NAME, "druid");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", null);
+    Assertions.assertEquals(200, response.getStatus());
+
+    BasicAuthorizerUser expectedUser = new BasicAuthorizerUser(
+        "druid",
+        ImmutableSet.of("druidRole")
+    );
+    Assertions.assertEquals(expectedUser, response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerRoleFull expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, ImmutableList.of());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    response = resource.unassignRoleFromUser(req, AUTHORIZER_NAME, "druid", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedUser = new BasicAuthorizerUser(
+        "druid",
+        ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedUser, response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+  }
+
+  @Test
+  public void testGroupMappingRoleAssignment()
+  {
+    Response response = resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", new BasicAuthorizerGroupMapping("druidGroupMapping", "", new HashSet<>()));
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", null);
+    Assertions.assertEquals(200, response.getStatus());
+
+    BasicAuthorizerGroupMapping expectedGroupMapping = new BasicAuthorizerGroupMapping(
+        "druidGroupMapping",
+        "", ImmutableSet.of("druidRole")
+    );
+    Assertions.assertEquals(expectedGroupMapping, response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerRoleFull expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, ImmutableList.of());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    response = resource.unassignRoleFromGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedGroupMapping = new BasicAuthorizerGroupMapping(
+        "druidGroupMapping",
+        "", ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedGroupMapping, response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+  }
+
+  @Test
+  public void testDeleteAssignedRole()
+  {
+    Response response = resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createUser(req, AUTHORIZER_NAME, "druid");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createUser(req, AUTHORIZER_NAME, "druid2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid2", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", new BasicAuthorizerGroupMapping("druidGroupMapping", "", new HashSet<>()));
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", new BasicAuthorizerGroupMapping("druid2GroupMapping", "", new HashSet<>()));
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerUser expectedUser = new BasicAuthorizerUser(
+        "druid",
+        ImmutableSet.of("druidRole")
+    );
+    Assertions.assertEquals(expectedUser, response.getEntity());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid2", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerUser expectedUser2 = new BasicAuthorizerUser(
+        "druid2",
+        ImmutableSet.of("druidRole")
+    );
+    Assertions.assertEquals(expectedUser2, response.getEntity());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerGroupMapping expectedGroupMapping = new BasicAuthorizerGroupMapping(
+        "druidGroupMapping",
+        "", ImmutableSet.of("druidRole")
+    );
+    Assertions.assertEquals(expectedGroupMapping, response.getEntity());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerGroupMapping expectedGroupMapping2 = new BasicAuthorizerGroupMapping(
+        "druid2GroupMapping",
+        "", ImmutableSet.of("druidRole")
+    );
+    Assertions.assertEquals(expectedGroupMapping2, response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerRoleFull expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, ImmutableList.of());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    response = resource.deleteRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedUser = new BasicAuthorizerUser(
+        "druid",
+        ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedUser, response.getEntity());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid2", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedUser2 = new BasicAuthorizerUser(
+        "druid2",
+        ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedUser2, response.getEntity());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedGroupMapping = new BasicAuthorizerGroupMapping(
+        "druidGroupMapping",
+        "", ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedGroupMapping, response.getEntity());
+
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedGroupMapping2 = new BasicAuthorizerGroupMapping(
+        "druid2GroupMapping",
+        "", ImmutableSet.of()
+    );
+    Assertions.assertEquals(expectedGroupMapping2, response.getEntity());
+  }
+
+  @Test
+  public void testRolesAndPerms()
+  {
+    Response response = resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ),
+        new ResourceAction(new Resource("B", ResourceType.DATASOURCE), Action.WRITE),
+        new ResourceAction(new Resource("C", ResourceType.CONFIG), Action.WRITE)
+    );
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "wrongRole", perms);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(errorMapWithMsg("Role [wrongRole] does not exist."), response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerRoleFull expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, perms);
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    List<ResourceAction> newPerms = ImmutableList.of(
+        new ResourceAction(new Resource("D", ResourceType.DATASOURCE), Action.READ),
+        new ResourceAction(new Resource("B", ResourceType.DATASOURCE), Action.WRITE),
+        new ResourceAction(new Resource("F", ResourceType.CONFIG), Action.WRITE)
+    );
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", newPerms);
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, newPerms);
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, null);
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+  }
+
+  @Test
+  public void testGetRolePermissionsReturnsWrappedFormatByDefault()
+  {
+    resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    final List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ),
+        new ResourceAction(new Resource("C", ResourceType.CONFIG), Action.WRITE)
+    );
+    resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+
+    final Response response = resource.getRolePermissions(req, AUTHORIZER_NAME, "druidRole", null);
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(BasicAuthorizerPermission.makePermissionList(perms), response.getEntity());
+  }
+
+  @Test
+  public void testGetRolePermissionsReturnsFlatFormatWhenSimplified()
+  {
+    resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    final List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ),
+        new ResourceAction(new Resource("C", ResourceType.CONFIG), Action.WRITE)
+    );
+    resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+
+    final Response response = resource.getRolePermissions(req, AUTHORIZER_NAME, "druidRole", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(perms, response.getEntity());
+  }
+
+  @Test
+  public void testSetRolePermissionsReturns400WhenEntryIsNull()
+  {
+    resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+
+    final List<ResourceAction> perms = new ArrayList<>();
+    perms.add(new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ));
+    perms.add(null);
+    final Response response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(
+        errorMapWithMsg("Permission at index [1] is null."),
+        response.getEntity()
+    );
+  }
+
+  @Test
+  public void testSetRolePermissionsReturns400WhenResourceIsNull()
+  {
+    resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+
+    final List<ResourceAction> perms = new ArrayList<>();
+    perms.add(new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ));
+    perms.add(new ResourceAction(null, Action.READ));
+    final Response response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(
+        errorMapWithMsg("Permission at index [1] is missing a resource."),
+        response.getEntity()
+    );
+  }
+
+  @Test
+  public void testSetRolePermissionsReturns400WhenResourceTypeIsNull()
+  {
+    resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+
+    final List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", null), Action.READ)
+    );
+    final Response response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(
+        errorMapWithMsg("Permission at index [0] is missing a resource type."),
+        response.getEntity()
+    );
+  }
+
+  @Test
+  public void testSetRolePermissionsReturns400WhenResourceNameIsNull()
+  {
+    resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+
+    final List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource(null, ResourceType.DATASOURCE), Action.READ)
+    );
+    final Response response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(
+        errorMapWithMsg("Permission at index [0] is missing a resource name."),
+        response.getEntity()
+    );
+  }
+
+  @Test
+  public void testSetRolePermissionsReturns400WhenActionIsNull()
+  {
+    resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+
+    final List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", ResourceType.DATASOURCE), null)
+    );
+    final Response response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(400, response.getStatus());
+    Assertions.assertEquals(
+        errorMapWithMsg("Permission at index [0] is missing an action."),
+        response.getEntity()
+    );
+  }
+
+  @Test
+  public void testUsersGroupMappingsRolesAndPerms()
+  {
+    Response response = resource.createUser(req, AUTHORIZER_NAME, "druid");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createUser(req, AUTHORIZER_NAME, "druid2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", new BasicAuthorizerGroupMapping("druidGroupMapping", "", new HashSet<>()));
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", new BasicAuthorizerGroupMapping("druid2GroupMapping", "", new HashSet<>()));
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createRole(req, AUTHORIZER_NAME, "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.createRole(req, AUTHORIZER_NAME, "druidRole2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ),
+        new ResourceAction(new Resource("B", ResourceType.DATASOURCE), Action.WRITE),
+        new ResourceAction(new Resource("C", ResourceType.CONFIG), Action.WRITE)
+    );
+
+    List<ResourceAction> perms2 = ImmutableList.of(
+        new ResourceAction(new Resource("D", ResourceType.STATE), Action.READ),
+        new ResourceAction(new Resource("E", ResourceType.DATASOURCE), Action.WRITE),
+        new ResourceAction(new Resource("F", ResourceType.CONFIG), Action.WRITE)
+    );
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole2", perms2);
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid", "druidRole2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid2", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid2", "druidRole2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", "druidRole2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.assignRoleToGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", "druidRole2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    BasicAuthorizerRole expectedRole = new BasicAuthorizerRole("druidRole", BasicAuthorizerPermission.makePermissionList(perms));
+    BasicAuthorizerRole expectedRole2 = new BasicAuthorizerRole("druidRole2", BasicAuthorizerPermission.makePermissionList(perms2));
+    Set<BasicAuthorizerRole> expectedRoles = Sets.newHashSet(expectedRole, expectedRole2);
+    BasicAuthorizerRoleFull expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, perms);
+    BasicAuthorizerRoleFull expectedRoleFull2 = new BasicAuthorizerRoleFull("druidRole2", null, null, perms2);
+    Set<BasicAuthorizerRoleFull> expectedRolesFull = Sets.newHashSet(expectedRoleFull, expectedRoleFull2);
+
+    BasicAuthorizerUserFull expectedUserFull = new BasicAuthorizerUserFull("druid", expectedRolesFull);
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUserFull, response.getEntity());
+
+    BasicAuthorizerUserFull expectedUserFull2 = new BasicAuthorizerUserFull("druid2", expectedRolesFull);
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid2", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUserFull2, response.getEntity());
+
+    BasicAuthorizerGroupMappingFull expectedGroupMappingFull = new BasicAuthorizerGroupMappingFull("druidGroupMapping", "", expectedRoles);
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedGroupMappingFull, response.getEntity());
+
+    BasicAuthorizerGroupMappingFull expectedGroupMappingFull2 = new BasicAuthorizerGroupMappingFull("druid2GroupMapping", "", expectedRoles);
+    response = resource.getGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedGroupMappingFull2, response.getEntity());
+
+    Set<String> expectedUserSet = Sets.newHashSet("druid", "druid2");
+    Set<String> expectedGroupMappingSet = Sets.newHashSet("druidGroupMapping", "druid2GroupMapping");
+    expectedRoleFull = new BasicAuthorizerRoleFull(
+        "druidRole",
+        expectedUserSet,
+        expectedGroupMappingSet,
+        perms
+    );
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    expectedRoleFull2 = new BasicAuthorizerRoleFull(
+        "druidRole2",
+        expectedUserSet,
+        expectedGroupMappingSet,
+        perms2
+    );
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole2", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedRoleFull2, response.getEntity());
+
+    perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ),
+        new ResourceAction(new Resource("C", ResourceType.CONFIG), Action.WRITE)
+    );
+
+    perms2 = ImmutableList.of(
+        new ResourceAction(new Resource("E", ResourceType.DATASOURCE), Action.WRITE)
+    );
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole", perms);
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.setRolePermissions(req, AUTHORIZER_NAME, "druidRole2", perms2);
+    Assertions.assertEquals(200, response.getStatus());
+
+    expectedRoleFull = new BasicAuthorizerRoleFull("druidRole", null, null, perms);
+    expectedRoleFull2 = new BasicAuthorizerRoleFull("druidRole2", null, null, perms2);
+    expectedRolesFull = Sets.newHashSet(expectedRoleFull, expectedRoleFull2);
+    expectedUserFull = new BasicAuthorizerUserFull("druid", expectedRolesFull);
+    expectedUserFull2 = new BasicAuthorizerUserFull("druid2", expectedRolesFull);
+
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUserFull, response.getEntity());
+
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid2", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUserFull2, response.getEntity());
+
+    response = resource.unassignRoleFromUser(req, AUTHORIZER_NAME, "druid", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.unassignRoleFromUser(req, AUTHORIZER_NAME, "druid2", "druidRole2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.unassignRoleFromGroupMapping(req, AUTHORIZER_NAME, "druidGroupMapping", "druidRole");
+    Assertions.assertEquals(200, response.getStatus());
+
+    response = resource.unassignRoleFromGroupMapping(req, AUTHORIZER_NAME, "druid2GroupMapping", "druidRole2");
+    Assertions.assertEquals(200, response.getStatus());
+
+    expectedUserFull = new BasicAuthorizerUserFull("druid", Sets.newHashSet(expectedRoleFull2));
+    expectedUserFull2 = new BasicAuthorizerUserFull("druid2", Sets.newHashSet(expectedRoleFull));
+    expectedRoleFull = new BasicAuthorizerRoleFull(
+        "druidRole",
+        Sets.newHashSet("druid2"),
+        Sets.newHashSet("druid2GroupMapping"),
+        perms
+    );
+    expectedRoleFull2 = new BasicAuthorizerRoleFull(
+        "druidRole2",
+        Sets.newHashSet("druid"),
+        Sets.newHashSet("druidGroupMapping"),
+        perms2
+    );
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUserFull, response.getEntity());
+
+    response = resource.getUser(req, AUTHORIZER_NAME, "druid2", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedUserFull2, response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedRoleFull, response.getEntity());
+
+    response = resource.getRole(req, AUTHORIZER_NAME, "druidRole2", "");
+    Assertions.assertEquals(200, response.getStatus());
+    Assertions.assertEquals(expectedRoleFull2, response.getEntity());
+  }
+
+  @Test
+  public void testConcurrentUpdate()
+  {
+    final int testMultiple = 100;
+
+    // setup a user and the roles
+    Response response = resource.createUser(req, AUTHORIZER_NAME, "druid");
+    Assertions.assertEquals(200, response.getStatus());
+
+    List<ResourceAction> perms = ImmutableList.of(
+        new ResourceAction(new Resource("A", ResourceType.DATASOURCE), Action.READ),
+        new ResourceAction(new Resource("B", ResourceType.DATASOURCE), Action.WRITE),
+        new ResourceAction(new Resource("C", ResourceType.CONFIG), Action.WRITE)
+    );
+
+    for (int i = 0; i < testMultiple; i++) {
+      String roleName = "druidRole-" + i;
+      response = resource.createRole(req, AUTHORIZER_NAME, roleName);
+      Assertions.assertEquals(200, response.getStatus());
+
+      response = resource.setRolePermissions(req, AUTHORIZER_NAME, roleName, perms);
+      Assertions.assertEquals(200, response.getStatus());
+    }
+
+    ExecutorService exec = Execs.multiThreaded(testMultiple, "thread---");
+    int[] responseCodesAssign = new int[testMultiple];
+
+    // assign 'testMultiple' roles to the user concurrently
+    List<Callable<Void>> addRoleCallables = new ArrayList<>();
+    for (int i = 0; i < testMultiple; i++) {
+      final int innerI = i;
+      String roleName = "druidRole-" + i;
+      addRoleCallables.add(
+          () -> {
+            Response response12 = resource.assignRoleToUser(req, AUTHORIZER_NAME, "druid", roleName);
+            responseCodesAssign[innerI] = response12.getStatus();
+            return null;
+          }
+      );
+    }
+    try {
+      List<Future<Void>> futures = exec.invokeAll(addRoleCallables);
+      for (Future future : futures) {
+        future.get();
+      }
+    }
+    catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+
+    // the API can return !200 if the update attempt fails by exhausting retries because of
+    // too much contention from other conflicting requests, make sure that we don't get any successful requests
+    // that didn't actually take effect
+    Set<String> roleNames = getRoleNamesAssignedToUser("druid");
+    for (int i = 0; i < testMultiple; i++) {
+      String roleName = "druidRole-" + i;
+      if (responseCodesAssign[i] == 200 && !roleNames.contains(roleName)) {
+        Assertions.fail(
+            StringUtils.format("Got response status 200 for assigning role [%s] but user did not have role.", roleName)
+        );
+      }
+    }
+
+    // Now unassign the roles concurrently
+    List<Callable<Void>> removeRoleCallables = new ArrayList<>();
+    int[] responseCodesRemove = new int[testMultiple];
+
+    for (int i = 0; i < testMultiple; i++) {
+      final int innerI = i;
+      String roleName = "druidRole-" + i;
+      removeRoleCallables.add(
+          () -> {
+            Response response1 = resource.unassignRoleFromUser(req, AUTHORIZER_NAME, "druid", roleName);
+            responseCodesRemove[innerI] = response1.getStatus();
+            return null;
+          }
+      );
+    }
+    try {
+      List<Future<Void>> futures = exec.invokeAll(removeRoleCallables);
+      for (Future future : futures) {
+        future.get();
+      }
+    }
+    catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+
+    roleNames = getRoleNamesAssignedToUser("druid");
+    for (int i = 0; i < testMultiple; i++) {
+      String roleName = "druidRole-" + i;
+      if (responseCodesRemove[i] == 200 && roleNames.contains(roleName)) {
+        Assertions.fail(
+            StringUtils.format("Got response status 200 for removing role [%s] but user still has role.", roleName)
+        );
+      }
+    }
+  }
+
+  private Set<String> getRoleNamesAssignedToUser(
+      String user
+  )
+  {
+    Response response = resource.getUser(req, AUTHORIZER_NAME, user, "");
+    Assertions.assertEquals(200, response.getStatus());
+    BasicAuthorizerUserFull userFull = (BasicAuthorizerUserFull) response.getEntity();
+    Set<String> roleNames = new HashSet<>();
+    for (BasicAuthorizerRoleFull role : userFull.getRoles()) {
+      roleNames.add(role.getName());
+    }
+    return roleNames;
+  }
+
+  private static Map<String, String> errorMapWithMsg(String errorMsg)
+  {
+    return ImmutableMap.of("error", errorMsg);
+  }
+}

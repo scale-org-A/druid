@@ -1,0 +1,23 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`HighlightText matches snapshot 1`] = `
+<span
+  class="highlight-text"
+>
+  <span
+    class="pre"
+  >
+    H
+  </span>
+  <span
+    class="highlighted"
+  >
+    woot
+  </span>
+  <span
+    class="post"
+  >
+     world
+  </span>
+</span>
+`;

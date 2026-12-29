@@ -1,0 +1,44 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ExamplePicker matches snapshot 1`] = `
+<div
+  class="bp6-form-group"
+>
+  <label
+    class="bp6-label"
+  >
+    Select example dataset
+     
+    <span
+      class="bp6-text-muted"
+    />
+  </label>
+  <div
+    class="bp6-form-content"
+  >
+    <div
+      class="bp6-html-select bp6-fill"
+    >
+      <select>
+        <option
+          value="0"
+        >
+          Wikipedia
+        </option>
+        <option
+          value="1"
+        >
+          Ex 2
+        </option>
+      </select>
+      <span
+        class="bp6-icon bp6-icon-double-caret-vertical"
+      >
+        <svg
+          data-icon="double-caret-vertical"
+        />
+      </span>
+    </div>
+  </div>
+</div>
+`;

@@ -1,0 +1,159 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+package org.apache.druid.server.router;
+
+import com.fasterxml.jackson.databind.InjectableValues;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Optional;
+import org.apache.druid.jackson.DefaultObjectMapper;
+import org.apache.druid.js.JavaScriptConfig;
+import org.apache.druid.query.Druids;
+import org.apache.druid.query.aggregation.CountAggregatorFactory;
+import org.apache.druid.query.aggregation.DoubleSumAggregatorFactory;
+import org.apache.druid.query.aggregation.LongSumAggregatorFactory;
+import org.apache.druid.query.topn.TopNQueryBuilder;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import java.util.LinkedHashMap;
+
+public class JavaScriptTieredBrokerSelectorStrategyTest
+{
+  private final TieredBrokerSelectorStrategy STRATEGY = new JavaScriptTieredBrokerSelectorStrategy(
+      "function (config, query) { if (query.getAggregatorSpecs && query.getDimensionSpec && query.getDimensionSpec().getDimension() == 'bigdim' && query.getAggregatorSpecs().size() >= 3) { var size = config.getTierToBrokerMap().values().size(); if (size > 0) { return config.getTierToBrokerMap().values().toArray()[size-1] } else { return config.getDefaultBrokerServiceName() } } else { return null } }",
+      JavaScriptConfig.getEnabledInstance()
+  );
+
+  @Test
+  public void testSerde() throws Exception
+  {
+    ObjectMapper mapper = new DefaultObjectMapper();
+    mapper.setInjectableValues(
+        new InjectableValues.Std().addValue(
+            JavaScriptConfig.class,
+            JavaScriptConfig.getEnabledInstance()
+        )
+    );
+
+    Assertions.assertEquals(
+        STRATEGY,
+        mapper.readValue(
+            mapper.writeValueAsString(STRATEGY),
+            JavaScriptTieredBrokerSelectorStrategy.class
+        )
+    );
+  }
+
+  @Test
+  public void testDisabled() throws Exception
+  {
+    ObjectMapper mapper = new DefaultObjectMapper();
+    mapper.setInjectableValues(
+        new InjectableValues.Std().addValue(
+            JavaScriptConfig.class,
+            new JavaScriptConfig(false)
+        )
+    );
+
+    final String strategyString = mapper.writeValueAsString(STRATEGY);
+
+    final JsonMappingException exception = Assertions.assertThrows(
+        JsonMappingException.class,
+        () -> mapper.readValue(strategyString, JavaScriptTieredBrokerSelectorStrategy.class)
+    );
+    Assertions.assertInstanceOf(IllegalStateException.class, exception.getCause());
+    Assertions.assertTrue(exception.getMessage().contains("JavaScript is disabled"));
+  }
+
+  @Test
+  public void testGetBrokerServiceName()
+  {
+    final LinkedHashMap<String, String> tierBrokerMap = new LinkedHashMap<>();
+    tierBrokerMap.put("fast", "druid/broker");
+    tierBrokerMap.put("slow", "druid/slowBroker");
+
+    final TieredBrokerConfig tieredBrokerConfig = new TieredBrokerConfig()
+    {
+      @Override
+      public String getDefaultBrokerServiceName()
+      {
+        return "druid/broker";
+      }
+
+      @Override
+      public LinkedHashMap<String, String> getTierToBrokerMap()
+      {
+        return tierBrokerMap;
+      }
+    };
+
+    final TopNQueryBuilder queryBuilder = new TopNQueryBuilder().dataSource("test")
+                                                                .intervals("2014/2015")
+                                                                .dimension("bigdim")
+                                                                .metric("count")
+                                                                .threshold(1)
+                                                                .aggregators(new CountAggregatorFactory("count"));
+
+    Assertions.assertEquals(
+        Optional.absent(),
+        STRATEGY.getBrokerServiceName(
+            tieredBrokerConfig,
+            queryBuilder.build()
+        )
+    );
+
+
+    Assertions.assertEquals(
+        Optional.absent(),
+        STRATEGY.getBrokerServiceName(
+            tieredBrokerConfig,
+            Druids.newTimeBoundaryQueryBuilder().dataSource("test").bound("maxTime").build()
+        )
+    );
+
+    Assertions.assertEquals(
+        Optional.of("druid/slowBroker"),
+        STRATEGY.getBrokerServiceName(
+            tieredBrokerConfig,
+            queryBuilder.aggregators(
+                new CountAggregatorFactory("count"),
+                new LongSumAggregatorFactory("longSum", "a"),
+                new DoubleSumAggregatorFactory("doubleSum", "b")
+            ).build()
+        )
+    );
+
+    // in absence of tiers, expect the default
+    tierBrokerMap.clear();
+    Assertions.assertEquals(
+        Optional.of("druid/broker"),
+        STRATEGY.getBrokerServiceName(
+            tieredBrokerConfig,
+            queryBuilder.aggregators(
+                new CountAggregatorFactory("count"),
+                new LongSumAggregatorFactory("longSum", "a"),
+                new DoubleSumAggregatorFactory("doubleSum", "b")
+            ).build()
+        )
+    );
+
+  }
+}

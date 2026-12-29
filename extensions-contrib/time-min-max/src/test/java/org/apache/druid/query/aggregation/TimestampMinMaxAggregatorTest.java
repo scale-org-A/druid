@@ -1,0 +1,182 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+package org.apache.druid.query.aggregation;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Function;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Iterables;
+import com.google.inject.Binder;
+import com.google.inject.Injector;
+import com.google.inject.Module;
+import com.google.inject.name.Names;
+import org.apache.druid.guice.GuiceInjectors;
+import org.apache.druid.initialization.ServerInjectorBuilder;
+import org.apache.druid.segment.ColumnSelectorFactory;
+import org.easymock.EasyMock;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import javax.annotation.Nullable;
+import java.nio.ByteBuffer;
+import java.sql.Timestamp;
+import java.util.List;
+
+@ParameterizedClass(name = "{index}: Test for {0}")
+@MethodSource("constructorFeeder")
+public class TimestampMinMaxAggregatorTest
+{
+  Injector injector;
+  ObjectMapper mapper;
+
+  private TimestampAggregatorFactory aggregatorFactory;
+  private ColumnSelectorFactory selectorFactory;
+  private TestObjectColumnSelector selector;
+
+  private Timestamp[] values = {
+      Timestamp.valueOf("2014-01-02 11:00:00"),
+      Timestamp.valueOf("2014-01-02 01:00:00"),
+      Timestamp.valueOf("2014-01-02 05:00:00"),
+      Timestamp.valueOf("2014-01-02 12:00:00"),
+      Timestamp.valueOf("2014-01-02 12:00:00"),
+      Timestamp.valueOf("2014-01-02 13:00:00"),
+      Timestamp.valueOf("2014-01-02 06:00:00"),
+      Timestamp.valueOf("2014-01-02 17:00:00"),
+      Timestamp.valueOf("2014-01-02 12:00:00"),
+      Timestamp.valueOf("2014-01-02 02:00:00")
+  };
+
+  public static Iterable<Object[]> constructorFeeder()
+  {
+    return Iterables.transform(
+        ImmutableList.of(
+            ImmutableList.of("timeMin", TimestampMinAggregatorFactory.class, Long.MAX_VALUE, Timestamp.valueOf("2014-01-02 01:00:00")),
+            ImmutableList.of("timeMax", TimestampMaxAggregatorFactory.class, Long.MIN_VALUE, Timestamp.valueOf("2014-01-02 17:00:00"))
+        ),
+        new Function<List<?>, Object[]>()
+        {
+          @Nullable
+          @Override
+          public Object[] apply(List<?> input)
+          {
+            return input.toArray();
+          }
+        }
+    );
+  }
+
+  private final String aggType;
+  private final Class<? extends TimestampAggregatorFactory> aggClass;
+  private final Long initValue;
+  private final Timestamp expected;
+
+  public TimestampMinMaxAggregatorTest(
+      String aggType,
+      Class<? extends TimestampAggregatorFactory> aggClass,
+      Long initValue,
+      Timestamp expected
+  )
+  {
+    this.aggType = aggType;
+    this.aggClass = aggClass;
+    this.expected = expected;
+    this.initValue = initValue;
+  }
+
+  @BeforeEach
+  public void setup() throws Exception
+  {
+    injector = ServerInjectorBuilder.makeServerInjector(
+        GuiceInjectors.makeStartupInjector(),
+        ImmutableSet.of(),
+        ImmutableList.of(
+            new Module()
+            {
+              @Override
+              public void configure(Binder binder)
+              {
+                binder.bindConstant().annotatedWith(Names.named("serviceName")).to("test");
+                binder.bindConstant().annotatedWith(Names.named("servicePort")).to(0);
+                binder.bindConstant().annotatedWith(Names.named("tlsServicePort")).to(-1);
+              }
+            },
+            new TimestampMinMaxModule()
+        )
+    );
+    mapper = injector.getInstance(ObjectMapper.class);
+
+    String json = "{\"type\":\"" + aggType + "\",\"name\":\"" + aggType + "\",\"fieldName\":\"test\"}";
+
+    aggregatorFactory = mapper.readValue(json, aggClass);
+    selector = new TestObjectColumnSelector<>(values);
+    selectorFactory = EasyMock.createMock(ColumnSelectorFactory.class);
+    EasyMock.expect(selectorFactory.makeColumnValueSelector("test")).andReturn(selector);
+    EasyMock.replay(selectorFactory);
+  }
+
+  @Test
+  public void testAggregator() throws Exception
+  {
+    TimestampAggregator aggregator = (TimestampAggregator) aggregatorFactory.factorize(selectorFactory);
+
+    Assertions.assertEquals(initValue, aggregator.get());
+
+    for (Timestamp value : values) {
+      aggregate(selector, aggregator);
+    }
+
+    Assertions.assertEquals(expected, new Timestamp(aggregator.getLong()));
+  }
+
+  @Test
+  public void testBufferAggregator() throws Exception
+  {
+    TimestampBufferAggregator aggregator = (TimestampBufferAggregator) aggregatorFactory.factorizeBuffered(selectorFactory);
+
+    ByteBuffer buffer = ByteBuffer.wrap(new byte[Long.BYTES]);
+    aggregator.init(buffer, 0);
+
+    for (Timestamp value : values) {
+      aggregate(selector, aggregator, buffer, 0);
+    }
+
+    Assertions.assertEquals(expected, new Timestamp(aggregator.getLong(buffer, 0)));
+
+    aggregator.init(buffer, 0);
+
+    Assertions.assertEquals(initValue, aggregator.get(buffer, 0));
+  }
+
+  private void aggregate(TestObjectColumnSelector selector, TimestampAggregator agg)
+  {
+    agg.aggregate();
+    selector.increment();
+  }
+
+  private void aggregate(TestObjectColumnSelector selector, TimestampBufferAggregator agg, ByteBuffer buf, int pos)
+  {
+    agg.aggregate(buf, pos);
+    selector.increment();
+  }
+}
